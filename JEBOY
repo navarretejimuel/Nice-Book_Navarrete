@@ -1,0 +1,197 @@
+// Task 1: Get the book list available in the shop 
+app.get("/books", (req, res) => {
+  return res.status(200).json(books);
+});
+
+// Task 2: Get the books based on ISBN 
+app.get("/books/isbn/:isbn", (req, res) => {
+  const { isbn } = req.params;
+  const book = books[isbn];
+
+  if (!book) {
+    return res.status(404).json({ message: "Book not found" });
+  }
+
+  return res.status(200).json(book);
+});
+
+
+// Task 3: Get all books by Author
+app.get("/books/author/:author", (req, res) => {
+  const { author } = req.params;
+  const authorLower = author.toLowerCase();
+
+  const result = Object.values(books).filter(
+    b => b.author.toLowerCase() === authorLower
+  );
+
+  if (result.length === 0) {
+    return res
+      .status(404)
+      .json({ message: "No books found for the given author" });
+  }
+
+  return res.status(200).json(result);
+});
+
+// Task 4: Get all books based on Title 
+app.get("/books/title/:title", (req, res) => {
+  const { title } = req.params;
+  const titleLower = title.toLowerCase();
+
+  const result = Object.values(books).filter(b =>
+    b.title.toLowerCase().includes(titleLower)
+  );
+
+  if (result.length === 0) {
+    return res
+      .status(404)
+      .json({ message: "No books found matching that title" });
+  }
+
+  return res.status(200).json(result);
+});
+
+// Task 5: Get book Review 
+app.get("/books/review/:isbn", (req, res) => {
+  const { isbn } = req.params;
+  const book = books[isbn];
+
+  if (!book) {
+    return res.status(404).json({ message: "Book not found" });
+  }
+
+  return res.status(200).json(book.reviews || {});
+});
+
+// Task 6: Register New user 
+app.post("/register", (req, res) => {
+  const { username, password } = req.body;
+
+  if (!username || !password) {
+    return res
+      .status(400)
+      .json({ message: "Username and password are required" });
+  }
+
+  if (!isValidUsername(username)) {
+    return res.status(400).json({ message: "Username already exists" });
+  }
+
+  users.push({ username, password });
+  return res.status(201).json({ message: "User registered successfully" });
+});
+
+// Task 7: Login as a Registered user
+// POST /login      body: { username, password }
+app.post("/login", (req, res) => {
+  const { username, password } = req.body;
+
+  if (isAuthenticated(username, password)) {
+    // For simplicity, we just return success. In a real app, you'd create a token or session.
+    return res.status(200).json({ message: "Login successful" });
+  }
+
+  return res.status(401).json({ message: "Invalid username or password" });
+});
+
+// Task 8: Add/Modify a book review 
+// PUT /auth/review/:isbn
+// body: { username, password, review }
+app.put("/auth/review/:isbn", (req, res) => {
+  const { isbn } = req.params;
+  const { username, password, review } = req.body;
+
+  if (!isAuthenticated(username, password)) {
+    return res.status(401).json({ message: "User not authenticated" });
+  }
+
+  const book = books[isbn];
+  if (!book) {
+    return res.status(404).json({ message: "Book not found" });
+  }
+
+  if (!review || review.trim() === "") {
+    return res.status(400).json({ message: "Review text is required" });
+  }
+
+  // Add or modify review; key = username
+  book.reviews[username] = review;
+
+  return res.status(200).json({
+    message: "Review added/updated successfully",
+    reviews: book.reviews
+  });
+});
+
+// Task 9: Delete book review added by that particular user 
+// DELETE /auth/review/:isbn
+// body: { username, password }
+app.delete("/auth/review/:isbn", (req, res) => {
+  const { isbn } = req.params;
+  const { username, password } = req.body;
+
+  if (!isAuthenticated(username, password)) {
+    return res.status(401).json({ message: "User not authenticated" });
+  }
+
+  const book = books[isbn];
+  if (!book) {
+    return res.status(404).json({ message: "Book not found" });
+  }
+
+  if (!book.reviews[username]) {
+    return res.status(404).json({
+      message: "No review from this user exists for this book"
+    });
+  }
+
+  delete book.reviews[username];
+
+  return res.status(200).json({
+    message: "Review deleted successfully",
+    reviews: book.reviews
+  });
+});
+
+/*
+  Task 10: Get all books – Using async callback function 
+  Use async/await, but also accept a callback(err, data)
+*/
+async function getAllBooks(callback) {
+  try {
+    const response = await axios.get(${BASE_URL}/books);
+    callback(null, response.data);
+  } catch (err) {
+    callback(err);
+  }
+}
+
+  Task 11: Search by ISBN – Using Promises 
+  Returns a Promise that resolves to the book data.
+*/
+function searchByISBN(isbn) {
+  return axios
+    .get(${BASE_URL}/books/isbn/${isbn})
+    .then(response => response.data);
+}
+
+  Task 12: Search by Author 
+  Also using Promises with Axios
+*/
+function searchByAuthor(author) {
+  return axios
+    .get(${BASE_URL}/books/author/${encodeURIComponent(author)})
+    .then(response => response.data);
+}
+
+  Task 13: Search by Title
+  Using Promises with Axios
+*/
+function searchByTitle(title) {
+  return axios
+    .get(${BASE_URL}/books/title/${encodeURIComponent(title)})
+    .then(response => response.data);
+}
+
+
